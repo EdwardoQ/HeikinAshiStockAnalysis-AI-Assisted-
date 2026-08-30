@@ -244,8 +244,6 @@ document.getElementById('lang-switch').addEventListener('change', (e) => {
     applyLanguage(e.target.value);
 });
 
-// --- 0.1 GLOBAL IDX MASTER DATABASE ---
-// IMPORTANT: Paste your full list of 900+ stocks here!
 const IDX_TOP_STOCKS = [
     'AADI','AALI','ABBA','ABMM','ACES','ACST','ADCP','ADES','ADHI','ADMG','ADRO','AGAR','AGRO','AGRS','AHAP','AISA','AKKU','AKPI','AKRA','AKSI','ALDO','ALKA','ALMI','ALTO','AMAG','AMAN','AMAR','AMFG','AMIN','AMMN','AMOR','AMRT','ANDI','ANJT','ANTM','APEX','APII','APLI','APLN','ARGO','ARII','ARKA','ARKO','ARNA','ARTA','ARTI','ARTO','ASBI','ASGR','ASHA','ASII','ASJT','ASLC','ASMI','ASRI','ASSA','ATAP','ATIC','AUTO','AWAR','AWST','AXIO','AYLS','AZRX',
     'BACA','BAJA','BALI','BAPA','BAPI','BATA','BATP','BAYU','BBCA','BBEK','BBHI','BBKP','BBLD','BBMD','BBNI','BBRI','BBRM','BBSI','BBSS','BBTN','BBYB','BCAP','BCIC','BCIP','BDMN','BDTX','BEKS','BELI','BELL','BESS','BEST','BFIN','BGTG','BHAIT','BIKA','BIMA','BINA','BINI','BIPI','BIRD','BISI','BJBR','BJTM','BKDP','BKSL','BKSW','BLTA','BLTZ','BLUE','BMAS','BMRI','BMSR','BMTR','BNBA','BNBR','BNGA','BNII','BNLI','BOPP','BORL','BOSS','BOTS','BPFI','BPII','BPRS','BPSM','BRAM','BREN','BRIS','BRMS','BRNA','BRPT','BSDE','BSIM','BSSR','BSWD','BTEK','BTEL','BTPN','BTPS','BUDI','BUKA','BUKK','BULL','BUMI','BUVA','BVKM','BWPT',
@@ -676,7 +674,7 @@ async function fetchMTFData(symbol) {
 
     for (const config of timeframes) {
         try {
-            const res = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${config.id}&range=${config.range}`)}`);
+            const res = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${config.id}&range=${config.range}`)}`);
             const data = await res.json();
             const result = data.chart.result[0];
             const quotes = result.indicators.quote[0];
@@ -699,12 +697,16 @@ async function fetchStockData(overrideSymbol = null) {
     if (!rawInput) { return showAppAlert(t("alert-invalid-stock"), t("alert-missing-msg")); }
 
     let ticker = rawInput.replace('.JK', '');
-    let symbol = rawInput.endsWith('.JK') ? rawInput : rawInput + '.JK';
+    let symbol = rawInput;
+    
+    if (!rawInput.includes('.') && IDX_TOP_STOCKS.includes(rawInput)) {
+        symbol = rawInput + '.JK';
+    }
     
     inputElement.value = 'Loading...'; searchBtn.disabled = true;
     const timeframeVal = document.getElementById('timeframe-select').value;
     const [interval, range] = timeframeVal.split('|');
-    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${interval}&range=${range}`)}`;
+    const proxyUrl = `https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${interval}&range=${range}`)}`;
 
     try {
         const response = await fetch(proxyUrl);
@@ -780,7 +782,7 @@ async function fetchWatchlistMTF() {
 
         for (const config of timeframes) {
             try {
-                const res = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${config.id}&range=${config.range}`)}`);
+                const res = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${config.id}&range=${config.range}`)}`);
                 const data = await res.json();
                 const quotes = data.chart.result[0].indicators.quote[0];
                 let stdData = [];
@@ -808,7 +810,7 @@ async function renderWatchlistUI() {
     const results = [];
     for (const ticker of myWatchlist) {
         try {
-            const response = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=6mo`)}`);
+            const response = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=6mo`)}`);
             const data = await response.json();
             const result = data.chart.result[0]; const quotes = result.indicators.quote[0];
             let stdData = [];
@@ -906,7 +908,7 @@ async function addWatchlistItem() {
     btn.textContent = "Verifying..."; btn.disabled = true;
 
     try {
-        const response = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=1d`)}`);
+        const response = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=1d`)}`);
         const data = await response.json();
         
         if (!data.chart || data.chart.error || !data.chart.result) {
@@ -940,7 +942,7 @@ async function addPortfolioItem() {
     btn.textContent = "Verifying Ticker..."; btn.disabled = true;
 
     try {
-        const response = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=1d`)}`);
+        const response = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=1d`)}`);
         const data = await response.json();
         
         if (!data.chart || data.chart.error || !data.chart.result) {
@@ -969,7 +971,7 @@ async function renderPortfolioUI() {
     const results = [];
     for (const item of myPortfolio) {
         try {
-            const response = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${item.ticker}.JK?interval=1d&range=6mo`)}`);
+            const response = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${item.ticker}.JK?interval=1d&range=6mo`)}`);
             const data = await response.json();
             const result = data.chart.result[0]; const quotes = result.indicators.quote[0];
             let stdData = [];
@@ -1070,7 +1072,7 @@ async function runScreener(isSoftRefresh = false) {
 
         const batchPromises = batch.map(async (ticker) => {
             try {
-                const response = await fetch(`https://corsproxy.io/?${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=${rangeToFetch}`)}`); 
+                const response = await fetch(`https://red-band-bc66.edwardiing09.workers.dev/?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.JK?interval=1d&range=${rangeToFetch}`)}`); 
                 const data = await response.json();
                 const result = data.chart.result[0]; 
                 const quotes = result.indicators.quote[0]; 
